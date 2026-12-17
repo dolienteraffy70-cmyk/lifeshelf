@@ -825,9 +825,9 @@ function render(){
   const grid=document.getElementById('grid');
   grid.innerHTML='';
 
-  if(!list.length){
-    grid.innerHTML = '<div class="empty">No books found here yet.<br>Perhaps it is time for a new story?</div>';
-  }
+if(!list.length){
+  return;
+}
 
   list.forEach(book=>{
     const card=document.createElement('article');
