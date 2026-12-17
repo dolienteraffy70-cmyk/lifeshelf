@@ -1,13 +1,27 @@
 
 {
-  "name": "LifeShelf",
+  "id": "./",
+  "name": "LifeShelf — Your Personal Library",
   "short_name": "LifeShelf",
   "description": "Your personal interactive book library.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#F0F3EF",
-  "theme_color": "#98B3BC",
+  "background_color": "#F4F5F0",
+  "theme_color": "#DCE8E2",
   "orientation": "portrait",
-  "icons": []
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
 }
