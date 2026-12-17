@@ -1,0 +1,576 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#98B3BC">
+<title>LifeShelf — My Personal Library</title>
+
+<style>
+:root {
+  --blue:#98B3BC;
+  --light:#A3BFCD;
+  --pale:#BBD2D8;
+  --cream:#CFDDDA;
+  --pink:#D69F9D;
+  --rose:#DF8288;
+  --ink:#34464B;
+  --wood:#A77B60;
+}
+
+* {box-sizing:border-box}
+
+body {
+  margin:0;
+  font-family:Georgia,serif;
+  background:#F0F3EF;
+  color:var(--ink);
+}
+
+header {
+  padding:24px 7%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  background:var(--cream);
+  border-bottom:1px solid #bdceca;
+}
+
+.logo {
+  font-size:30px;
+  letter-spacing:-1px;
+}
+
+.logo span {color:#C87980}
+
+header small {
+  font-family:Arial,sans-serif;
+  letter-spacing:2px;
+  font-size:10px;
+}
+
+main {
+  max-width:1200px;
+  margin:auto;
+  padding:35px 6%;
+}
+
+.intro {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:20px;
+  flex-wrap:wrap;
+}
+
+h1 {font-size:36px;margin-bottom:8px}
+.subtitle {color:#788A8D;font-family:Arial,sans-serif}
+
+button {
+  border:0;
+  padding:12px 18px;
+  border-radius:8px;
+  background:var(--blue);
+  color:#263B40;
+  cursor:pointer;
+  font-size:14px;
+}
+
+button:hover {filter:brightness(.95)}
+button.secondary {background:#DFE8E5}
+button.danger {background:#F0D5D3}
+
+.shelf {
+  margin-top:35px;
+  padding:30px;
+  min-height:300px;
+  border-radius:12px;
+  background:linear-gradient(135deg,#E0EBE8,#CBDDD9);
+  position:relative;
+}
+
+.shelf h2 {font-size:21px}
+
+.books {
+  display:flex;
+  align-items:flex-end;
+  flex-wrap:wrap;
+  gap:20px;
+  min-height:185px;
+  padding:20px 5px 0;
+  border-bottom:13px solid var(--wood);
+  box-shadow:0 8px 0 #87634D;
+}
+
+.book {
+  width:90px;
+  height:145px;
+  cursor:pointer;
+  position:relative;
+  transition:transform .2s;
+  transform-style:preserve-3d;
+}
+
+.book:hover {transform:translateY(-9px) rotate(-2deg)}
+
+.book img {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  border-radius:3px 7px 7px 3px;
+  box-shadow:4px 4px 8px #0003;
+}
+
+.book-placeholder {
+  width:100%;
+  height:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:9px;
+  color:white;
+  font-size:13px;
+  background:var(--blue);
+  border-radius:3px 7px 7px 3px;
+  box-shadow:5px 5px 8px #0003;
+  writing-mode:vertical-rl;
+  transform:rotate(180deg);
+}
+
+.empty {
+  padding:35px 0;
+  color:#75888A;
+  font-family:Arial,sans-serif;
+}
+
+.panel {
+  margin-top:35px;
+  padding:25px;
+  background:white;
+  border-radius:12px;
+}
+
+.panel h2 {margin-top:0}
+
+input,textarea,select {
+  width:100%;
+  padding:12px;
+  margin:6px 0 15px;
+  border:1px solid #CBD8D5;
+  border-radius:7px;
+  font:14px Arial,sans-serif;
+  background:#FAFCFB;
+  color:var(--ink);
+}
+
+textarea {min-height:90px;resize:vertical}
+
+label {
+  font-family:Arial,sans-serif;
+  font-size:13px;
+  font-weight:bold;
+}
+
+.form-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:15px;
+}
+
+.photo-preview {
+  width:100%;
+  height:90px;
+  object-fit:contain;
+  background:#F0F3EF;
+  border-radius:6px;
+  display:none;
+  margin:5px 0 12px;
+}
+
+.viewer {
+  display:none;
+  margin-top:25px;
+  padding:25px;
+  background:#E4ECE9;
+  border-radius:12px;
+}
+
+.viewer-layout {
+  display:flex;
+  flex-wrap:wrap;
+  gap:30px;
+  align-items:center;
+}
+
+.stage {
+  width:220px;
+  height:260px;
+  perspective:850px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  cursor:grab;
+  touch-action:pan-y;
+}
+
+.stage:active {cursor:grabbing}
+
+.book3d {
+  width:145px;
+  height:205px;
+  position:relative;
+  transform-style:preserve-3d;
+  transform:rotateY(-25deg);
+}
+
+.face {
+  position:absolute;
+  inset:0;
+  background:#D9E3E0;
+  border:1px solid #9EAAA7;
+  overflow:hidden;
+  backface-visibility:hidden;
+}
+
+.face img {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+.front {transform:translateZ(13px)}
+.back {transform:rotateY(180deg) translateZ(13px)}
+.spine {
+  width:26px;
+  left:calc(50% - 13px);
+  transform:rotateY(-90deg) translateZ(72px);
+}
+.edge {
+  width:26px;
+  left:calc(50% - 13px);
+  transform:rotateY(90deg) translateZ(72px);
+  background:#F5F0E6;
+}
+.top {
+  height:26px;
+  top:calc(50% - 13px);
+  transform:rotateX(90deg) translateZ(102px);
+}
+.bottom {
+  height:26px;
+  top:calc(50% - 13px);
+  transform:rotateX(-90deg) translateZ(102px);
+}
+
+.details {flex:1;min-width:200px}
+.details h2 {font-size:27px}
+.details p {line-height:1.6}
+
+.settings {
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+}
+
+footer {
+  text-align:center;
+  padding:35px;
+  color:#82918F;
+  font:12px Arial,sans-serif;
+}
+
+@media(max-width:600px) {
+  header {padding:18px 5%}
+  main {padding:25px 5%}
+  h1 {font-size:29px}
+  .shelf {padding:20px}
+  .form-grid {grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div>
+    <div class="logo">life<span>shelf.</span></div>
+    <small>YOUR PERSONAL BOOK LIBRARY</small>
+  </div>
+  <small>EST. 2026</small>
+</header>
+
+<main>
+
+<section class="intro">
+  <div>
+    <h1>Your little library.</h1>
+    <div class="subtitle">A home for every story you've collected.</div>
+  </div>
+  <button onclick="document.getElementById('addBook').scrollIntoView({behavior:'smooth'})">
+    + Add a book
+  </button>
+</section>
+
+<section class="shelf">
+  <h2>My bookshelf <span id="count">(0)</span></h2>
+  <div class="books" id="books">
+    <div class="empty">Your shelf is waiting for its first story.</div>
+  </div>
+</section>
+
+<section class="viewer" id="viewer">
+  <h2>Book explorer</h2>
+  <p class="subtitle">Drag the book horizontally to inspect it.</p>
+  <div class="viewer-layout">
+    <div class="stage" id="stage">
+      <div class="book3d" id="book3d">
+        <div class="face front"><img id="vFront"></div>
+        <div class="face back"><img id="vBack"></div>
+        <div class="face spine"><img id="vSpine"></div>
+        <div class="face edge"></div>
+        <div class="face top"></div>
+        <div class="face bottom"></div>
+      </div>
+    </div>
+    <div class="details">
+      <h2 id="vTitle">Book title</h2>
+      <p id="vAuthor"></p>
+      <p id="vDescription"></p>
+      <button class="danger" onclick="deleteCurrent()">Remove book</button>
+      <button class="secondary" onclick="closeViewer()">Close</button>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="addBook">
+  <h2>Add to your collection</h2>
+  <p class="subtitle">Give your book a place on your shelf.</p>
+
+  <form id="bookForm">
+    <label>Book title</label>
+    <input id="title" required placeholder="e.g. The Little Prince">
+
+    <label>Author</label>
+    <input id="author" placeholder="Author's name">
+
+    <label>Description / Personal notes</label>
+    <textarea id="description" placeholder="What is this book about? What do you think of it?"></textarea>
+
+    <h3>Book photography</h3>
+    <p class="subtitle">Take actual pictures of your book. These will appear on its 3D model.</p>
+
+    <div class="form-grid">
+      <div>
+        <label>Front cover</label>
+        <input type="file" accept="image/*" capture="environment" id="front">
+        <img class="photo-preview" id="frontPreview">
+      </div>
+      <div>
+        <label>Spine</label>
+        <input type="file" accept="image/*" capture="environment" id="spine">
+        <img class="photo-preview" id="spinePreview">
+      </div>
+      <div>
+        <label>Back cover</label>
+        <input type="file" accept="image/*" capture="environment" id="back">
+        <img class="photo-preview" id="backPreview">
+      </div>
+    </div>
+
+    <button type="submit">Add to LifeShelf</button>
+  </form>
+</section>
+
+<section class="panel">
+  <h2>Make it yours.</h2>
+  <p class="subtitle">Customize your library's atmosphere.</p>
+
+  <label>Shelf color</label>
+  <div class="settings">
+    <button onclick="setShelf('#CBDDD9')">Sage</button>
+    <button onclick="setShelf('#D6C5B8')">Sand</button>
+    <button onclick="setShelf('#C3D4DF')">Blue</button>
+    <button onclick="setShelf('#E8D4D1')">Blush</button>
+  </div>
+
+  <label>Wood style</label>
+  <div class="settings">
+    <button onclick="setWood('#A77B60')">Oak</button>
+    <button onclick="setWood('#765B4C')">Walnut</button>
+    <button onclick="setWood('#D1B28C')">Birch</button>
+  </div>
+</section>
+
+</main>
+
+<footer>lifeShelf © 2026 · Every book has a place.</footer>
+
+<script>
+let library = JSON.parse(localStorage.getItem('lifeshelf-books') || '[]');
+let currentBook = null;
+
+function save() {
+  localStorage.setItem('lifeshelf-books', JSON.stringify(library));
+}
+
+function preview(input) {
+  const img = document.getElementById(input.id + 'Preview');
+  if(input.files[0]) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      img.src = e.target.result;
+      img.style.display = 'block';
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+
+['front','spine','back'].forEach(id => {
+  document.getElementById(id).addEventListener('change', function(){
+    preview(this);
+  });
+});
+
+function readPhoto(id) {
+  return new Promise(resolve => {
+    const file = document.getElementById(id).files[0];
+    if(!file) return resolve('');
+    const reader = new FileReader();
+    reader.onload = e => resolve(e.target.result);
+    reader.readAsDataURL(file);
+  });
+}
+
+document.getElementById('bookForm').addEventListener('submit', async e => {
+  e.preventDefault();
+
+  const book = {
+    id:Date.now(),
+    title:document.getElementById('title').value,
+    author:document.getElementById('author').value,
+    description:document.getElementById('description').value,
+    front:await readPhoto('front'),
+    spine:await readPhoto('spine'),
+    back:await readPhoto('back')
+  };
+
+  library.push(book);
+  save();
+  render();
+
+  e.target.reset();
+  document.querySelectorAll('.photo-preview').forEach(img => {
+    img.style.display='none';
+    img.src='';
+  });
+
+  alert('Your book has found its place on LifeShelf!');
+});
+
+function render() {
+  const container = document.getElementById('books');
+  document.getElementById('count').textContent = '(' + library.length + ')';
+
+  if(!library.length) {
+    container.innerHTML='<div class="empty">Your shelf is waiting for its first story.</div>';
+    return;
+  }
+
+  container.innerHTML='';
+
+  library.forEach(book => {
+    const item=document.createElement('div');
+    item.className='book';
+
+    if(book.front) {
+      const img=document.createElement('img');
+      img.src=book.front;
+      img.alt=book.title;
+      item.appendChild(img);
+    } else {
+      const cover=document.createElement('div');
+      cover.className='book-placeholder';
+      cover.textContent=book.title;
+      item.appendChild(cover);
+    }
+
+    item.addEventListener('click',()=>openBook(book.id));
+    container.appendChild(item);
+  });
+}
+
+function openBook(id) {
+  currentBook=library.find(b=>b.id===id);
+  if(!currentBook) return;
+
+  document.getElementById('viewer').style.display='block';
+  document.getElementById('vTitle').textContent=currentBook.title;
+  document.getElementById('vAuthor').textContent=currentBook.author || 'Author unknown';
+  document.getElementById('vDescription').textContent=currentBook.description || 'No description added yet.';
+
+  ['front','spine','back'].forEach(side=>{
+    const img=document.getElementById('v'+side[0].toUpperCase()+side.slice(1));
+    img.src=currentBook[side] || '';
+    img.style.opacity=currentBook[side] ? '1' : '0';
+  });
+
+  rotation=-25;
+  updateRotation();
+  document.getElementById('viewer').scrollIntoView({behavior:'smooth'});
+}
+
+function closeViewer() {
+  document.getElementById('viewer').style.display='none';
+}
+
+function deleteCurrent() {
+  if(!currentBook || !confirm('Remove this book from your library?')) return;
+  library=library.filter(b=>b.id!==currentBook.id);
+  save();
+  render();
+  closeViewer();
+}
+
+function setShelf(color) {
+  document.querySelector('.shelf').style.background=color;
+}
+function setWood(color) {
+  document.querySelector('.books').style.borderBottomColor=color;
+  document.querySelector('.books').style.boxShadow='0 8px 0 '+color;
+}
+
+let rotation=-25;
+let dragging=false;
+let startX=0;
+let startRotation=0;
+
+const stage=document.getElementById('stage');
+
+function updateRotation() {
+  document.getElementById('book3d').style.transform=
+    `rotateY(${rotation}deg)`;
+}
+
+stage.addEventListener('pointerdown',e=>{
+  dragging=true;
+  startX=e.clientX;
+  startRotation=rotation;
+  stage.setPointerCapture(e.pointerId);
+});
+
+stage.addEventListener('pointermove',e=>{
+  if(!dragging) return;
+  rotation=startRotation+(e.clientX-startX)*0.9;
+  updateRotation();
+});
+
+stage.addEventListener('pointerup',()=>dragging=false);
+stage.addEventListener('pointercancel',()=>dragging=false);
+
+render();
+</script>
+
+</body>
+</html>
